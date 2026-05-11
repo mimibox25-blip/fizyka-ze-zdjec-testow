@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kompletny Trener Medycyny Nuklearnej</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; }
+        .question-card { margin-bottom: 40px; padding: 20px; border-left: 6px solid #3498db; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-radius: 0 10px 10px 0; }
+        .q-text { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; display: block; color: #2c3e50; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer; text-align: left; transition: 0.2s; font-size: 1em; }
+        .option-btn:hover { background-color: #f0f7ff; border-color: #3498db; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .explanation { margin-top: 15px; padding: 15px; background-color: #eef6ff; border-radius: 8px; display: none; font-size: 0.95em; border: 1px solid #d0e3ff; }
+        .section-header { background: #34495e; color: white; padding: 10px 20px; border-radius: 5px; margin: 40px 0 20px 0; font-weight: bold; }
+        input[type="text"] { width: 60%; padding: 10px; border: 2px solid #ddd; border-radius: 8px; }
+        .show-ans-btn { padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Test Wiedzy: Medycyna Nuklearna i Fizyka</h1>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    const questions = [
+        // ARKUSZ 1
+        { q: "Badanie scyntygraficzne całego ciała to badanie:", type: "choice", options: ["planarne", "dynamiczne", "whole body", "bramkowane"], correct: "whole body", exp: "Badanie to pozwala ocenić cały układ kostny lub rozkład radioznacznika w całym organizmie, np. w poszukiwaniu przerzutów." },
+        { q: "Badanie tomograficzne przy użyciu gammakamery to:", type: "choice", options: ["SPECT", "dynamiczne", "bramkowane", "whole body"], correct: "SPECT", exp: "SPECT (Single Photon Emission Computed Tomography) pozwala na uzyskanie przekrojów poprzecznych i obrazów 3D rozkładu izotopu." },
+        { q: "Badanie sterowane oddechem to badanie:", type: "choice", options: ["dynamiczne", "SPECT", "bramkowane", "planarne"], correct: "bramkowane", exp: "Bramkowanie (gating) polega na zbieraniu danych w synchronizacji z cyklem oddechowym lub pracą serca, aby wyeliminować błędy ruchowe." },
+        { q: "Anihilacja to:", type: "choice", options: ["zamiana materii w energię", "wytworzenie dużej ilości energii", "emisja pozytonu", "rozpad jądra"], correct: "zamiana materii w energię", exp: "Zjawisko anihilacji polega na spotkaniu cząstki (elektronu) i antycząstki (pozytonu), co skutkuje ich zniknięciem i emisją dwóch fotonów gamma." },
+        { q: "Energia wyprodukowana przy spotkaniu elektronu z pozytonem to:", type: "choice", options: ["511 keV", "1022 keV", "0,511 MeV", "1022 MeV"], correct: "1022 keV", exp: "Jeden foton ma 511 keV, ale ponieważ powstają dwa fotony lecące w przeciwnych kierunkach, sumaryczna energia wyzwolona to 1022 keV (1,022 MeV)." },
+        { q: "Czy do badań scyntygraficznych (gammakamery) można użyć izotopu N13?", type: "choice", options: ["TAK", "NIE"], correct: "NIE", exp: "N13 to emiter pozytonów stosowany w PET. Gammakamery klasyczne są przeznaczone dla emiterów pojedynczych fotonów, jak Tc-99m." },
+        { q: "Technet Tc-99m ma czas połowicznego rozpadu:", type: "choice", options: ["45 min", "6 h", "30 dni", "5 lat"], correct: "6 h", exp: "Czas 6 godzin jest optymalny – wystarcza na przygotowanie preparatu i badanie, a jednocześnie pacjent nie jest długo napromieniowany." },
+        { q: "Do badania scyntygraficznego można użyć izotopu o czasie połowicznego rozpadu:", type: "choice", options: ["20s", "6 h", "45d", "5 miesięcy"], correct: "6 h", exp: "Izotopy o czasie mierzonym w sekundach są zbyt nietrwałe do transportu, a te o czasie wielu dni dają zbyt dużą dawkę promieniowania." },
+        { q: "Energia emitowana przez izotopy w badaniu scyntylacyjnym może wynosić:", type: "choice", options: ["6000 eV", "3 keV", "250 keV", "0,55 MeV"], correct: "250 keV", exp: "Typowe energie w scyntygrafii mieszczą się w zakresie 100-300 keV (Tc-99m ma 140 keV). 0,55 MeV (550 keV) jest już blisko energii PET." },
+        { q: "Czy każde jądro atomowe ma spin magnetyczny?", type: "choice", options: ["TAK", "NIE"], correct: "NIE", exp: "Tylko jądra o nieparzystej liczbie protonów lub neutronów posiadają spin (np. Wodór H-1, Węgiel C-13)." },
+        { q: "Liczniki Geigera-Muellera należą do detektorów półprzewodnikowych?", type: "choice", options: ["TAK", "NIE"], correct: "NIE", exp: "Liczniki G-M to detektory gazowe. Detektory półprzewodnikowe to inna klasa urządzeń oparta na krzemie lub germanie." },
+        { q: "Scyntylacje wywołane są przez:", type: "choice", options: ["cząstki alfa", "elektrony", "fotony promieniowania gamma", "pozytony"], correct: "fotony promieniowania gamma", exp: "Fotony gamma oddziałują z kryształem (np. NaI), powodując wzbudzenie atomów, które powracając do stanu podstawowego, emitują światło widzialne (scyntylacje)." },
+        { q: "Jaki rodzaj przemian jądrowych wykorzystuje się w badaniach PET?", type: "open", correct: "Przemiana β+", exp: "PET wykorzystuje rozpad β+ (pozytonowy). Pozyton po anihilacji pozwala na precyzyjną lokalizację źródła." },
+        { q: "Jak zbudowana jest cząstka β-? Podaj jej symbol.", type: "open", correct: "β- (elektron)", exp: "Cząstka β- to elektron wyrzucony z jądra przy przemianie neutronu w proton." },
+        { q: "Zapisz symbol izotopu cezu (55 protonów, 82 neutrony):", type: "open", correct: "Cs-137", exp: "Liczba masowa (górna) to suma protonów i neutronów: 55 + 82 = 137." },
+        { q: "Wyładowanie lawinowe występuje w licznikach:", type: "choice", options: ["G-M", "proporcjonalnych", "scyntylacyjnych", "G-M i proporcjonalnych"], correct: "G-M i proporcjonalnych", exp: "W obu tych detektorach gazowych pole elektryczne jest na tyle silne, by wywołać jonizację wtórną (lawinę)." },
+        { q: "Liczniki samogasnące to rodzaj liczników:", type: "choice", options: ["G-M", "proporcjonalnych", "scyntylacyjnych", "półprzewodnikowych"], correct: "G-M", exp: "Samogaszenie to technika przerywania wyładowania w liczniku G-M, aby mógł on zarejestrować kolejną cząstkę." },
+        { q: "Jak skrótowo określa się tomografię wykorzystującą emisję pozytonów?", type: "open", correct: "PET", exp: "PET = Positron Emission Tomography." },
+        { q: "Jakie znasz rodzaje obrazowania w scyntygrafii?", type: "open", correct: "statyczne, dynamiczne, SPECT, whole-body, bramkowane", exp: "Są to główne techniki zapisu danych z gammakamery." },
+        { q: "Obrazowanie warstwowe to inaczej tomografia.", type: "choice", options: ["TAK", "NIE"], correct: "TAK", exp: "Tomos (z greckiego) oznacza cięcie/warstwę." },
+        { q: "Zastosowanie F-18:", type: "open", correct: "PET (onkologia/metabolizm)", exp: "Fluor-18 jako FDG to najczęstszy znacznik w PET." },
+        { q: "Zastosowanie Tc-99m:", type: "open", correct: "Scyntygrafia ogólna", exp: "Używany do badań tarczycy, nerek, kości, płuc." },
+        { q: "Zastosowanie Ir-192:", type: "open", correct: "Brachyterapia", exp: "Stosowany jako źródło zamknięte w leczeniu nowotworów." },
+        { q: "PET pozwala określić miejsce gromadzenia się znakowanej substancji.", type: "choice", options: ["TAK", "NIE"], correct: "TAK", exp: "Wskazuje on tzw. 'gorące punkty' o zwiększonym metabolizmie." },
+        { q: "PET umożliwia śledzenie procesów metabolizmu.", type: "choice", options: ["TAK", "NIE"], correct: "TAK", exp: "Np. zużycie glukozy przez nowotwór." },
+        { q: "PET pozwala lokalizować guzy mózgu.", type: "choice", options: ["TAK", "NIE"], correct: "TAK", exp: "Jest jedną z najdokładniejszych metod w tym obszarze." },
+        { q: "PET wykorzystuje:", type: "choice", options: ["efekt Comptona", "efekt Dopplera", "tworzenie par", "zjawisko anihilacji"], correct: "zjawisko anihilacji", exp: "To kluczowe zjawisko dla tej techniki." },
+        { q: "Energia fotonów użytecznych w PET to:", type: "choice", options: ["110 keV", "511 keV", "1,22 MeV", "511 MeV"], correct: "511 keV", exp: "Każdy z dwóch fotonów anihilacyjnych ma dokładnie taką energię." },
+        { q: "Koincydencja w PET to:", type: "choice", options: ["wytwarzanie par", "rejestracja fotonów w jednym czasie po przeciwnych stronach", "anihilacja", "zamiana na lawinę"], correct: "rejestracja fotonów w jednym czasie po przeciwnych stronach", exp: "Układ koincydencji eliminuje przypadkowe sygnały, wyłapując tylko te, które powstały w tym samym momencie." },
+
+        // ARKUSZ 2
+        { q: "W jakim stopniu węgiel C12 wykorzystywany jest w medycynie nuklearnej?", type: "choice", options: ["często", "dość często", "rzadko", "nigdy"], correct: "nigdy", exp: "C12 to izotop stabilny. W medycynie używa się izotopów promieniotwórczych (np. C11 w PET)." },
+        { q: "Czy znacznik promieniotwórczy w radiofarmaceutyku oznacza atomy izotopu promieniotwórczego?", type: "choice", options: ["TAK", "NIE"], correct: "TAK", exp: "Znacznik to właśnie ten element cząsteczki, który wysyła sygnał radiacyjny." },
+        { q: "Dożylne podanie radiofarmaceutyku umożliwia natychmiastowe śledzenie drogi?", type: "choice", options: ["TAK", "NIE"], correct: "TAK", exp: "Zwłaszcza w badaniach dynamicznych nerek czy serca." },
+        { q: "Medycyna nuklearna wykorzystywana jest w celach diagnostycznych i...", type: "open", correct: "terapeutycznych", exp: "MN służy też do leczenia, np. jodem promieniotwórczym." },
+        { q: "Metoda obrazowania w MN nosi nazwę...", type: "open", correct: "scyntygrafia", exp: "Pochodzi od słowa scyntylacja (błysk)." },
+        { q: "Terapeutyczne zastosowanie MN znajduje zastosowanie głównie w terapii nowotworów:", type: "choice", options: ["żołądka", "tarczycy", "płuc", "mózgu"], correct: "tarczycy", exp: "Tarczyca selektywnie wychwytuje jod, co wykorzystuje się w terapii radiojodem I-131." },
+        { q: "Stront Sr-89 znajduje zastosowanie głównie w leczeniu:", type: "choice", options: ["nerek", "pęcherza", "przerzutów do kości", "mózgu"], correct: "przerzutów do kości", exp: "To emiter β- osiadający w kościach i niszczący komórki bólowe przerzutów." },
+        { q: "MIBI to nazwa roztworu zawierającego:", type: "choice", options: ["samar Sm153", "ren Re186", "technet Tc-99m", "jod I123"], correct: "technet Tc-99m", exp: "Tc-99m-MIBI to standardowy lek do badania perfuzji mięśnia sercowego." },
+        { q: "Zakład MN w regionie (pytanie lokalne z testu):", type: "choice", options: ["Gorzów", "Żary", "Gubin", "Nowa Sól"], correct: "Gorzów", exp: "Zgodnie z kluczem arkusza, w tym regionie główny ośrodek jest w Gorzowie." },
+        { q: "SPECT dotyczy zarówno badań scyntygraficznych jak i PET.", type: "choice", options: ["TAK", "NIE"], correct: "NIE", exp: "SPECT to tomografia pojedynczego fotonu (gammakamery). PET to osobna technika tomografii pozytonowej." },
+        { q: "SPECT jest wykorzystywane głównie do badań:", type: "choice", options: ["mózgu", "płuc", "nerek", "trzustki"], correct: "mózgu", exp: "Badanie SPECT mózgu pozwala ocenić przepływ krwi i funkcje neurologiczne." },
+        { q: "Hybryda MN to skaner SPECT połączony z...", type: "open", correct: "CT (tomografem komputerowym)", exp: "SPECT-CT łączy obraz czynnościowy z anatomicznym." },
+        { q: "Podstawowe urządzenie diagnostyczne w MN to...", type: "open", correct: "Gammakamera", exp: "To ona rejestruje promieniowanie gamma wysyłane przez pacjenta." },
+        { q: "Kolimator jest częścią skanera:", type: "choice", options: ["PET", "gammakamery", "RTG", "kobaltowego"], correct: "gammakamery", exp: "W PET nie ma kolimatorów mechanicznych – stosuje się kolimację elektroniczną (koincydencję)." },
+        { q: "Kryształ scyntylacyjny + fotokatoda + fotopowielacz =", type: "open", correct: "licznik scyntylacyjny", exp: "To podstawowy schemat detekcji promieniowania gamma." },
+        { q: "W scyntygrafii stosuje się radioizotopy emitujące:", type: "choice", options: ["tylko α", "tylko β-", "α + fotony", "fotony gamma"], correct: "fotony gamma", exp: "Tylko fotony gamma mogą swobodnie opuścić ciało pacjenta i dotrzeć do detektora." },
+        { q: "Do radiofarmaceutyków nadaje się energia rzędu:", type: "choice", options: ["50 keV", "180 keV", "510 keV", "670 keV"], correct: "180 keV", exp: "Zbyt niska energia zostanie pochłonięta przez ciało, zbyt wysoka przeleci przez kryształ detektora." },
+        { q: "Optymalny okres półrozpadu do badań to:", type: "choice", options: ["7s", "7min", "7h", "7d"], correct: "7h", exp: "Kilka godzin (jak w Tc-99m) to idealny kompromis." },
+        { q: "Izotop o energii 140 keV i czasie rozpadu 6h to:", type: "choice", options: ["Ga67", "Mo99", "Tc99", "Tc-99m"], correct: "Tc-99m", exp: "To absolutnie najważniejszy izotop w medycynie nuklearnej." },
+        { q: "Który izotop NIE jest używany w PET?", type: "choice", options: ["F-18", "P-32", "C-11", "N-13"], correct: "P-32", exp: "P-32 to czysty emiter β- stosowany w terapii, a nie w obrazowaniu PET." },
+        { q: "Który izotop PET można przywieźć z zewnątrz?", type: "choice", options: ["F-18", "O-15", "N-13", "C-11"], correct: "F-18", exp: "Ma najdłuższy czas rozpadu (~110 min), co pozwala na transport z centrum cyklotronowego do szpitala." },
+        { q: "Dlaczego resztę (O-15, N-13) trzeba produkować na miejscu?", type: "open", correct: "Bo mają bardzo krótkie czasy rozpadu (minuty)", exp: "Np. tlen O-15 rozpada się w 2 minuty – nie da się go dowieźć." },
+        { q: "Energia fotonów tworzących parę e- e+ musi przekraczać:", type: "choice", options: ["511 keV", "1022 keV", "1,022 MeV", "oba powyższe B i C są równe"], correct: "oba powyższe B i C są równe", exp: "Energia musi być większa niż suma mas spoczynkowych elektronu i pozytonu (2x 511 keV)." },
+        { q: "Detektory w skanerach PET rejestrują fotony o energii:", type: "choice", options: ["1022 keV", "511 keV", "β+", "e-"], correct: "511 keV", exp: "Rejestrowane są fotony wtórne powstałe po anihilacji, a nie same cząstki β+." },
+        { q: "Średnica otworu gantry to:", type: "open", correct: "apertura", exp: "Standardowe określenie techniczne w tomografii." },
+        { q: "Badanie PET całego ciała trwa ok.:", type: "open", correct: "20-40 minut", exp: "Zależy od czułości aparatu i podanej aktywności." },
+        { q: "Liczba detektorów w aparacie PET sięga nawet:", type: "choice", options: ["4 tys.", "25 tys.", "150 tys.", "800 tys."], correct: "25 tys.", exp: "Współczesne aparaty wysokiej klasy mają tysiące małych kryształów scyntylacyjnych." }
+    ];
+
+    function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+    const container = document.getElementById('quiz-container');
+
+    questions.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        let html = `<span class="q-text">${index + 1}. ${item.q}</span>`;
+
+        if(item.type === "choice") {
+            html += `<div class="options" id="opt-box-${index}">`;
+            shuffle([...item.options]).forEach(o => {
+                html += `<button class="option-btn" onclick="checkC(this, '${o}', '${item.correct}', ${index})">${o}</button>`;
+            });
+            html += `</div>`;
+        } else {
+            html += `<input type="text" id="in-${index}" placeholder="Twoja odpowiedź...">
+                     <button class="show-ans-btn" onclick="checkO(${index})">Sprawdź</button>`;
+        }
+        
+        html += `<div class="explanation" id="exp-${index}">
+                    <strong>Poprawna odpowiedź: ${item.correct}</strong><br>
+                    ${item.exp}
+                 </div>`;
+        card.innerHTML = html;
+        container.appendChild(card);
+    });
+
+    window.checkC = function(btn, sel, cor, id) {
+        const box = document.getElementById(`opt-box-${id}`);
+        const btns = box.getElementsByTagName('button');
+        for(let b of btns) b.disabled = true;
+
+        if(sel === cor) {
+            btn.classList.add('correct');
+        } else {
+            btn.classList.add('wrong');
+            for(let b of btns) if(b.innerText === cor) b.classList.add('correct');
+        }
+        document.getElementById(`exp-${id}`).style.display = 'block';
+    };
+
+    window.checkO = function(id) {
+        document.getElementById(`exp-${id}`).style.display = 'block';
+    };
+</script>
+
+</body>
+</html>
